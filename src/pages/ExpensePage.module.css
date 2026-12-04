@@ -35,6 +35,11 @@
   align-self: flex-start;
 }
 
+.selectorSection {
+  width: 100%;
+  margin-bottom: 24px;
+}
+
 .cardsGrid {
   display: flex;
   flex-direction: column;

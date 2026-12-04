@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import styles from './ExpensePage.module.css';
 import { useSalary } from '../hooks/useSalary';
 import { useExpense } from '../hooks/useExpense';
 import { useProfile } from '../contexts/ProfileContext';
 import { useToast } from '../contexts/ToastContext';
+import MonthSelector from '../components/dashboard/MonthSelector';
 import ExpenseCard from '../components/expense/ExpenseCard';
 import ConfirmModal from '../components/ui/ConfirmModal';
 import EmptyState from '../components/ui/EmptyState';
@@ -22,9 +23,22 @@ export default function ExpensePage() {
 
   const { success, error: toastError } = useToast();
 
+  // State bulan terpilih
+  const [selectedSalaryId, setSelectedSalaryId] = useState(null);
+
   // State modal konfirmasi hapus pengeluaran
   const [targetToDelete, setTargetToDelete] = useState(null); // { salaryId, pocketId, expense }
   const [isDeleting, setIsDeleting] = useState(false);
+
+  // Gaji bulan terpilih
+  const currentSalary = useMemo(() => {
+    if (!salaries || salaries.length === 0) return null;
+    if (selectedSalaryId) {
+      const found = salaries.find((s) => s.id === selectedSalaryId);
+      if (found) return found;
+    }
+    return salaries[0];
+  }, [salaries, selectedSalaryId]);
 
   const handleUpdatePercentages = async (salaryId, updatedPockets) => {
     try {
@@ -87,34 +101,37 @@ export default function ExpensePage() {
           <div className={styles.loadingSpinner} />
           <p>Memuat kantong pengeluaran...</p>
         </div>
-      ) : salaries.length === 0 ? (
+      ) : !currentSalary ? (
         <EmptyState
           icon={Receipt}
           title="Belum ada data gaji"
           description="Silakan isi data gaji terlebih dahulu di menu Gaji."
         />
       ) : (
-        <div className={styles.cardsGrid}>
-          {salaries.map((sal) => {
-            const pockets = expenseData[sal.id] || [];
-            const totalSalary = calculateTotalSalary(sal);
+        <>
+          <div className={styles.selectorSection}>
+            <MonthSelector
+              salaries={salaries}
+              selectedSalaryId={currentSalary.id}
+              onSelectSalary={(id) => setSelectedSalaryId(id)}
+            />
+          </div>
 
-            return (
-              <ExpenseCard
-                key={sal.id}
-                salary={sal}
-                totalSalary={totalSalary}
-                pockets={pockets}
-                isEditor={isEditor}
-                onUpdatePercentages={handleUpdatePercentages}
-                onAddExpense={handleAddExpense}
-                onDeleteExpenseRequest={(salaryId, pocketId, exp) =>
-                  setTargetToDelete({ salaryId, pocketId, expense: exp })
-                }
-              />
-            );
-          })}
-        </div>
+          <div className={styles.cardsGrid}>
+            <ExpenseCard
+              key={currentSalary.id}
+              salary={currentSalary}
+              totalSalary={calculateTotalSalary(currentSalary)}
+              pockets={expenseData[currentSalary.id] || []}
+              isEditor={isEditor}
+              onUpdatePercentages={handleUpdatePercentages}
+              onAddExpense={handleAddExpense}
+              onDeleteExpenseRequest={(salaryId, pocketId, exp) =>
+                setTargetToDelete({ salaryId, pocketId, expense: exp })
+              }
+            />
+          </div>
+        </>
       )}
 
       {/* Modal Konfirmasi Hapus Pengeluaran */}
