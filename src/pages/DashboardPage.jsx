@@ -157,13 +157,6 @@ export default function DashboardPage() {
       {/* Dashboard Top Header */}
       <div className={styles.header}>
         <div>
-          <div className={styles.profileBadgeRow}>
-            <span className={`${styles.rolePill} ${isEditor ? styles.editorPill : styles.viewerPill}`}>
-              {isEditor ? <ShieldCheck size={13} /> : <Eye size={13} />}
-              <span>{roleLabel}</span>
-            </span>
-            <span className={styles.profileNameTitle}>{activeProfile?.fullName}</span>
-          </div>
           <h1 className={styles.title}>Dashboard Keuangan</h1>
           <p className={styles.subtitle}>
             Ringkasan pendapatan, pos anggaran kantong, dan riwayat pengeluaran bulanan.

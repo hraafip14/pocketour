@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import styles from './SalaryPage.module.css';
 import { useSalary } from '../hooks/useSalary';
 import { useProfile } from '../contexts/ProfileContext';
 import { useToast } from '../contexts/ToastContext';
+import MonthSelector from '../components/dashboard/MonthSelector';
 import SalaryCard from '../components/salary/SalaryCard';
 import ConfirmModal from '../components/ui/ConfirmModal';
 import EmptyState from '../components/ui/EmptyState';
@@ -22,9 +23,22 @@ export default function SalaryPage() {
 
   const { success, error: toastError } = useToast();
 
+  // State bulan terpilih
+  const [selectedSalaryId, setSelectedSalaryId] = useState(null);
+
   // State modal konfirmasi hapus insentif
   const [targetToDelete, setTargetToDelete] = useState(null); // { salaryId, incentive }
   const [isDeleting, setIsDeleting] = useState(false);
+
+  // Gaji bulan terpilih
+  const currentSalary = useMemo(() => {
+    if (!salaries || salaries.length === 0) return null;
+    if (selectedSalaryId) {
+      const found = salaries.find((s) => s.id === selectedSalaryId);
+      if (found) return found;
+    }
+    return salaries[0];
+  }, [salaries, selectedSalaryId]);
 
   const handleUpdateBase = async (salaryId, newAmount) => {
     try {
@@ -85,41 +99,42 @@ export default function SalaryPage() {
         )}
       </div>
 
-      <div className={styles.periodNotice}>
-        <Sparkles size={16} className={styles.periodIcon} />
-        <span>
-          Periode dimulai dari <strong>November 2026</strong>. Kartu gaji bulan baru akan otomatis ditambahkan setiap memasuki <strong>tanggal 1</strong> bulan berikutnya.
-        </span>
-      </div>
-
       {loading ? (
         <div className={styles.loadingWrap}>
           <div className={styles.loadingSpinner} />
           <p>Memuat data gaji...</p>
         </div>
-      ) : salaries.length === 0 ? (
+      ) : !currentSalary ? (
         <EmptyState
           icon={Wallet}
           title="Belum ada data gaji"
           description="Data gaji untuk profil ini belum dibuat."
         />
       ) : (
-        <div className={styles.cardsGrid}>
-          {salaries.map((sal) => (
+        <>
+          <div className={styles.selectorSection}>
+            <MonthSelector
+              salaries={salaries}
+              selectedSalaryId={currentSalary.id}
+              onSelectSalary={(id) => setSelectedSalaryId(id)}
+            />
+          </div>
+
+          <div className={styles.cardsGrid}>
             <SalaryCard
-              key={sal.id}
-              salary={sal}
+              key={currentSalary.id}
+              salary={currentSalary}
               isEditor={isEditor}
-              totalSalary={calculateTotalSalary(sal)}
+              totalSalary={calculateTotalSalary(currentSalary)}
               onUpdateBaseSalary={handleUpdateBase}
               onUpdatePaydayDate={handleUpdatePaydayDate}
               onAddIncentive={handleAddIncentive}
               onDeleteIncentiveRequest={(inc) =>
-                setTargetToDelete({ salaryId: sal.id, incentive: inc })
+                setTargetToDelete({ salaryId: currentSalary.id, incentive: inc })
               }
             />
-          ))}
-        </div>
+          </div>
+        </>
       )}
 
       {/* Modal Konfirmasi Hapus Insentif */}
