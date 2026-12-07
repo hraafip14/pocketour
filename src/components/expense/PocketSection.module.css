@@ -45,14 +45,98 @@
   color: var(--color-text-primary);
 }
 
+.percentageWrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
 .percentageBadge {
   font-size: 0.72rem;
   font-weight: 700;
-  padding: 2px 6px;
+  padding: 2px 8px;
   border-radius: var(--radius-full);
   background-color: var(--color-bg-elevated);
   border: 1px solid var(--color-border);
   color: var(--color-accent);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.percentageInteractive {
+  cursor: pointer;
+}
+
+.percentageWrap:hover .percentageInteractive {
+  background-color: var(--color-accent-subtle);
+  border-color: var(--color-accent-border);
+}
+
+.percentageTooltip {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 30;
+  min-width: 220px;
+  max-width: 300px;
+  background-color: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-lg);
+  padding: 10px 12px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px) scale(0.97);
+  transform-origin: top left;
+  pointer-events: none;
+  transition:
+    opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0.2s;
+}
+
+.percentageWrap:hover .percentageTooltip,
+.percentageWrap:focus-within .percentageTooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.tooltipTitle {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--color-text-secondary);
+  margin-bottom: 6px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.tooltipList {
+  list-style: decimal;
+  padding-left: 16px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.78rem;
+  color: var(--color-text-primary);
+}
+
+.tooltipList li {
+  line-height: 1.35;
+}
+
+.tooltipPct {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+.tooltipLabel {
+  color: var(--color-text-primary);
+  font-weight: 500;
 }
 
 .limitInfo {

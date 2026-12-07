@@ -16,6 +16,37 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON ROUTINES TO anon, authent
 -- Pastikan kolom payday_date ada pada tabel salaries
 ALTER TABLE public.salaries ADD COLUMN IF NOT EXISTS payday_date date;
 
+-- Pastikan tabel passive_incomes ada beserta RLS
+CREATE TABLE IF NOT EXISTS public.passive_incomes (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  salary_id uuid NOT NULL REFERENCES public.salaries(id) ON DELETE CASCADE,
+  label text NOT NULL,
+  amount numeric(15,2) DEFAULT 0,
+  date date DEFAULT CURRENT_DATE,
+  allocations jsonb DEFAULT '[]'::jsonb,
+  created_at timestamptz DEFAULT now()
+);
+
+ALTER TABLE public.passive_incomes ENABLE ROW LEVEL SECURITY;
+
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies WHERE tablename = 'passive_incomes' AND policyname = 'Passive incomes are viewable by authenticated users'
+  ) THEN
+    CREATE POLICY "Passive incomes are viewable by authenticated users"
+      ON public.passive_incomes FOR SELECT TO authenticated USING (true);
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies WHERE tablename = 'passive_incomes' AND policyname = 'Users can manage own passive incomes'
+  ) THEN
+    CREATE POLICY "Users can manage own passive incomes"
+      ON public.passive_incomes FOR ALL TO authenticated
+      USING (EXISTS (SELECT 1 FROM public.salaries s WHERE s.id = salary_id AND s.profile_id = auth.uid()))
+      WITH CHECK (EXISTS (SELECT 1 FROM public.salaries s WHERE s.id = salary_id AND s.profile_id = auth.uid()));
+  END IF;
+END $$;
+
 -- 2. Sinkronkan profil pengguna yang sudah ada di auth.users ke tabel public.profiles
 INSERT INTO public.profiles (id, email, full_name)
 SELECT 

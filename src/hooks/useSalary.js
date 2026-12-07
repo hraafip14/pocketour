@@ -127,14 +127,15 @@ export function useSalary() {
         .from('salaries')
         .select(`
           id, profile_id, month, year, base_salary, payday_date,
-          incentives ( id, label, amount )
+          incentives ( id, label, amount ),
+          passive_incomes ( id, label, amount, date, allocations )
         `)
         .eq('profile_id', activeProfile.id)
         .order('year', { ascending: false })
         .order('month', { ascending: false });
 
-      if (res.error && (res.error.message?.includes('payday_date') || res.error.code === '42703')) {
-        // Fallback jika kolom payday_date belum ada di database Supabase
+      if (res.error && (res.error.message?.includes('payday_date') || res.error.message?.includes('passive_incomes') || res.error.code === '42703' || res.error.code === 'PGRST200')) {
+        // Fallback jika kolom payday_date atau tabel passive_incomes belum ada di database Supabase
         const fallbackRes = await supabase
           .from('salaries')
           .select(`
@@ -145,7 +146,11 @@ export function useSalary() {
           .order('year', { ascending: false })
           .order('month', { ascending: false });
 
-        dbSalaries = (fallbackRes.data || []).map((s) => ({ ...s, payday_date: null }));
+        dbSalaries = (fallbackRes.data || []).map((s) => ({
+          ...s,
+          payday_date: null,
+          passive_incomes: [],
+        }));
         salErr = fallbackRes.error;
       } else {
         dbSalaries = res.data;
@@ -294,7 +299,75 @@ export function useSalary() {
     );
   };
 
-  // Hitung total gaji suatu kartu
+  // Tambah Passive Income langsung di Supabase
+  const addPassiveIncome = async (salaryId, label, amount, date, allocations = []) => {
+    if (!isEditor) throw new Error('Hanya Editor yang dapat menambah passive income.');
+
+    const cleanLabel = label.trim();
+    const cleanAmount = Number(amount) || 0;
+    const cleanDate = date || new Date().toISOString().split('T')[0];
+
+    const { data, error } = await supabase
+      .from('passive_incomes')
+      .insert({
+        salary_id: salaryId,
+        label: cleanLabel,
+        amount: cleanAmount,
+        date: cleanDate,
+        allocations,
+      })
+      .select()
+      .single();
+
+    if (error || !data) {
+      if (error?.message?.includes('passive_incomes') || error?.code === '42P01') {
+        throw new Error('Tabel passive_incomes belum dibuat di Supabase. Silakan jalankan script SQL migrasi di Supabase SQL Editor.');
+      }
+      throw new Error(`Gagal menyimpan passive income ke Supabase: ${error?.message || 'Unknown error'}`);
+    }
+
+    setSalaries((prev) =>
+      prev.map((s) => {
+        if (s.id === salaryId) {
+          return {
+            ...s,
+            passive_incomes: [...(s.passive_incomes || []), data],
+          };
+        }
+        return s;
+      })
+    );
+
+    return data;
+  };
+
+  // Hapus Passive Income langsung di Supabase
+  const deletePassiveIncome = async (salaryId, passiveIncomeId) => {
+    if (!isEditor) throw new Error('Hanya Editor yang dapat menghapus passive income.');
+
+    const { error } = await supabase
+      .from('passive_incomes')
+      .delete()
+      .eq('id', passiveIncomeId);
+
+    if (error) {
+      throw new Error(`Gagal menghapus passive income di Supabase: ${error.message}`);
+    }
+
+    setSalaries((prev) =>
+      prev.map((s) => {
+        if (s.id === salaryId) {
+          return {
+            ...s,
+            passive_incomes: (s.passive_incomes || []).filter((pi) => pi.id !== passiveIncomeId),
+          };
+        }
+        return s;
+      })
+    );
+  };
+
+  // Hitung total gaji suatu kartu (Active Income)
   const calculateTotalSalary = (salary) => {
     if (!salary) return 0;
     const base = Number(salary.base_salary) || 0;
@@ -305,6 +378,15 @@ export function useSalary() {
     return base + incTotal;
   };
 
+  // Hitung total passive income suatu kartu
+  const calculatePassiveIncomeTotal = (salary) => {
+    if (!salary) return 0;
+    return (salary.passive_incomes || []).reduce(
+      (sum, item) => sum + (Number(item.amount) || 0),
+      0
+    );
+  };
+
   return {
     salaries,
     loading,
@@ -313,6 +395,9 @@ export function useSalary() {
     updatePaydayDate,
     addIncentive,
     deleteIncentive,
+    addPassiveIncome,
+    deletePassiveIncome,
     calculateTotalSalary,
+    calculatePassiveIncomeTotal,
   };
 }
