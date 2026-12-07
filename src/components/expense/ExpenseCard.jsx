@@ -170,6 +170,7 @@ export default function ExpenseCard({
             key={pkt.id || pkt.name}
             pocket={pkt}
             totalSalary={totalSalary}
+            passiveIncomes={salary.passive_incomes || []}
             isEditor={isEditor}
             onAddExpense={(pocketId, label, amount, date) =>
               onAddExpense(salary.id, pocketId, label, amount, date)

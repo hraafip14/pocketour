@@ -38,6 +38,17 @@ CREATE TABLE IF NOT EXISTS public.incentives (
   created_at timestamptz DEFAULT now()
 );
 
+-- 4b. Create Passive Incomes Table (insentif / bonus di tengah perjalanan)
+CREATE TABLE IF NOT EXISTS public.passive_incomes (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  salary_id uuid NOT NULL REFERENCES public.salaries(id) ON DELETE CASCADE,
+  label text NOT NULL,
+  amount numeric(15,2) DEFAULT 0,
+  date date DEFAULT CURRENT_DATE,
+  allocations jsonb DEFAULT '[]'::jsonb,
+  created_at timestamptz DEFAULT now()
+);
+
 -- 5. Create Pockets Table (3 kantong default: Kebutuhan, Jajan, Investasi)
 CREATE TABLE IF NOT EXISTS public.pockets (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),

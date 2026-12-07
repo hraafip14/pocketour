@@ -163,7 +163,7 @@ export default function DashboardPage() {
           </p>
         </div>
 
-        {/* Action Button: Preview & Export */}
+        {/* Action Button: Preview & Export
         <div className={styles.headerActions}>
           <Button
             variant={isEditor ? 'primary' : 'secondary'}
@@ -174,6 +174,7 @@ export default function DashboardPage() {
             {isEditor ? 'Tinjau & Ekspor Laporan' : 'Tinjau Laporan'}
           </Button>
         </div>
+        */}
       </div>
 
       {/* Month Selector */}

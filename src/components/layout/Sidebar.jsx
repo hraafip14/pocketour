@@ -20,7 +20,7 @@ export default function Sidebar({ isOpen, onClose, onRequestLogout }) {
 
   const navItems = [
     { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { to: '/salary', label: 'Gaji', icon: Wallet },
+    { to: '/salary', label: 'Pemasukan', icon: Wallet },
     { to: '/expense', label: 'Pengeluaran', icon: Receipt },
     { to: '/settings', label: 'Pengaturan', icon: Settings },
   ];

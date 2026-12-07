@@ -5,6 +5,7 @@ import { useProfile } from '../contexts/ProfileContext';
 import { useToast } from '../contexts/ToastContext';
 import MonthSelector from '../components/dashboard/MonthSelector';
 import SalaryCard from '../components/salary/SalaryCard';
+import PassiveIncomeCard from '../components/salary/PassiveIncomeCard';
 import ConfirmModal from '../components/ui/ConfirmModal';
 import EmptyState from '../components/ui/EmptyState';
 import { Wallet, Info, Sparkles } from 'lucide-react';
@@ -18,7 +19,10 @@ export default function SalaryPage() {
     updatePaydayDate,
     addIncentive,
     deleteIncentive,
+    addPassiveIncome,
+    deletePassiveIncome,
     calculateTotalSalary,
+    calculatePassiveIncomeTotal,
   } = useSalary();
 
   const { success, error: toastError } = useToast();
@@ -29,6 +33,10 @@ export default function SalaryPage() {
   // State modal konfirmasi hapus insentif
   const [targetToDelete, setTargetToDelete] = useState(null); // { salaryId, incentive }
   const [isDeleting, setIsDeleting] = useState(false);
+
+  // State modal konfirmasi hapus passive income
+  const [passiveToDelete, setPassiveToDelete] = useState(null); // { salaryId, item }
+  const [isDeletingPassive, setIsDeletingPassive] = useState(false);
 
   // Gaji bulan terpilih
   const currentSalary = useMemo(() => {
@@ -81,6 +89,29 @@ export default function SalaryPage() {
     }
   };
 
+  const handleAddPassiveIncome = async (salaryId, label, amount, date, allocations) => {
+    try {
+      await addPassiveIncome(salaryId, label, amount, date, allocations);
+      success(`Passive income "${label}" berhasil ditambahkan.`);
+    } catch (err) {
+      toastError(err.message || 'Gagal menambahkan passive income.');
+    }
+  };
+
+  const handleConfirmDeletePassive = async () => {
+    if (!passiveToDelete) return;
+    setIsDeletingPassive(true);
+    try {
+      await deletePassiveIncome(passiveToDelete.salaryId, passiveToDelete.item.id);
+      success(`Passive income "${passiveToDelete.item.label}" berhasil dihapus.`);
+      setPassiveToDelete(null);
+    } catch (err) {
+      toastError(err.message || 'Gagal menghapus passive income.');
+    } finally {
+      setIsDeletingPassive(false);
+    }
+  };
+
   return (
     <div className={styles.page}>
       <div className={styles.header}>
@@ -121,18 +152,33 @@ export default function SalaryPage() {
           </div>
 
           <div className={styles.cardsGrid}>
-            <SalaryCard
-              key={currentSalary.id}
-              salary={currentSalary}
-              isEditor={isEditor}
-              totalSalary={calculateTotalSalary(currentSalary)}
-              onUpdateBaseSalary={handleUpdateBase}
-              onUpdatePaydayDate={handleUpdatePaydayDate}
-              onAddIncentive={handleAddIncentive}
-              onDeleteIncentiveRequest={(inc) =>
-                setTargetToDelete({ salaryId: currentSalary.id, incentive: inc })
-              }
-            />
+            <div className={styles.incomeSection}>
+              <SalaryCard
+                key={currentSalary.id}
+                salary={currentSalary}
+                isEditor={isEditor}
+                totalSalary={calculateTotalSalary(currentSalary)}
+                onUpdateBaseSalary={handleUpdateBase}
+                onUpdatePaydayDate={handleUpdatePaydayDate}
+                onAddIncentive={handleAddIncentive}
+                onDeleteIncentiveRequest={(inc) =>
+                  setTargetToDelete({ salaryId: currentSalary.id, incentive: inc })
+                }
+              />
+            </div>
+
+            <div className={styles.incomeSection}>
+              <PassiveIncomeCard
+                key={`passive-${currentSalary.id}`}
+                salary={currentSalary}
+                isEditor={isEditor}
+                totalPassiveIncome={calculatePassiveIncomeTotal(currentSalary)}
+                onAddPassiveIncome={handleAddPassiveIncome}
+                onDeletePassiveIncomeRequest={(item) =>
+                  setPassiveToDelete({ salaryId: currentSalary.id, item })
+                }
+              />
+            </div>
           </div>
         </>
       )}
@@ -148,6 +194,19 @@ export default function SalaryPage() {
         isLoading={isDeleting}
         onConfirm={handleConfirmDelete}
         onCancel={() => setTargetToDelete(null)}
+      />
+
+      {/* Modal Konfirmasi Hapus Passive Income */}
+      <ConfirmModal
+        isOpen={!!passiveToDelete}
+        title="Hapus Passive Income"
+        message={`Apakah Anda yakin ingin menghapus passive income "${passiveToDelete?.item?.label}"?`}
+        confirmText="Ya, Hapus"
+        cancelText="Batal"
+        isDanger={true}
+        isLoading={isDeletingPassive}
+        onConfirm={handleConfirmDeletePassive}
+        onCancel={() => setPassiveToDelete(null)}
       />
     </div>
   );

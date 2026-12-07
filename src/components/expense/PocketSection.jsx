@@ -15,6 +15,7 @@ const POCKET_ICONS = {
 export default function PocketSection({
   pocket,
   totalSalary,
+  passiveIncomes = [],
   isEditor,
   onAddExpense,
   onDeleteExpenseRequest,
@@ -27,8 +28,26 @@ export default function PocketSection({
 
   const Icon = POCKET_ICONS[pocket.name] || ShoppingBag;
 
-  // Hitung batas nominal dari persentase x total gaji
-  const nominalLimit = Math.round(((Number(pocket.percentage) || 0) / 100) * totalSalary);
+  // Hitung batas nominal dari persentase x total active income
+  const activeLimit = Math.round(((Number(pocket.percentage) || 0) / 100) * totalSalary);
+
+  // Hitung tambahan batas nominal & persentase dari passive income yang dialokasikan ke kantong ini
+  const passiveAllocatedEntries = [];
+  let passiveLimit = 0;
+  (passiveIncomes || []).forEach((pi) => {
+    const match = (pi.allocations || []).find(
+      (a) => a.pocket_name?.toLowerCase() === pocket.name?.toLowerCase()
+    );
+    if (match && Number(match.percentage) > 0) {
+      passiveAllocatedEntries.push({
+        label: pi.label,
+        percentage: Number(match.percentage),
+      });
+      passiveLimit += Math.round((Number(match.percentage) / 100) * (Number(pi.amount) || 0));
+    }
+  });
+
+  const nominalLimit = activeLimit + passiveLimit;
 
   // Total terpakai di kantong ini
   const totalSpent = (pocket.expenses || []).reduce(
@@ -66,7 +85,34 @@ export default function PocketSection({
           <div>
             <div className={styles.nameRow}>
               <span className={styles.name}>{pocket.name}</span>
-              <span className={styles.percentageBadge}>{pocket.percentage}%</span>
+              <div className={styles.percentageWrap}>
+                <span
+                  className={`${styles.percentageBadge} ${
+                    passiveAllocatedEntries.length > 0 ? styles.percentageInteractive : ''
+                  }`}
+                >
+                  {pocket.percentage}% Active Income
+                  {passiveAllocatedEntries.length > 0 ? '...' : ''}
+                </span>
+
+                {passiveAllocatedEntries.length > 0 && (
+                  <div className={styles.percentageTooltip} role="tooltip">
+                    <div className={styles.tooltipTitle}>Rincian Alokasi Kantong</div>
+                    <ol className={styles.tooltipList}>
+                      <li>
+                        <span className={styles.tooltipPct}>{pocket.percentage}%</span>{' '}
+                        <span className={styles.tooltipLabel}>Active Income</span>
+                      </li>
+                      {passiveAllocatedEntries.map((entry, idx) => (
+                        <li key={idx}>
+                          <span className={styles.tooltipPct}>{entry.percentage}%</span>{' '}
+                          <span className={styles.tooltipLabel}>{entry.label}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                )}
+              </div>
             </div>
             <div className={styles.limitInfo}>
               Batas: <strong>{formatRupiah(nominalLimit)}</strong>
