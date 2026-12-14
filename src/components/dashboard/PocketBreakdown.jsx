@@ -26,12 +26,27 @@ const POCKET_COLORS = {
   Investasi: '#22945B',
 };
 
+function computePocketLimit(pkt, totalSalary, passiveIncomes = []) {
+  const activeLimit = Math.round(((Number(pkt.percentage) || 0) / 100) * totalSalary);
+  let passiveLimit = 0;
+  (passiveIncomes || []).forEach((pi) => {
+    const match = (pi.allocations || []).find(
+      (a) => a.pocket_name?.toLowerCase() === pkt.name?.toLowerCase()
+    );
+    if (match && Number(match.percentage) > 0) {
+      passiveLimit += Math.round((Number(match.percentage) / 100) * (Number(pi.amount) || 0));
+    }
+  });
+  return activeLimit + passiveLimit;
+}
+
 export default function PocketBreakdown({
   pockets = [],
   totalSalary,
+  passiveIncomes = [],
 }) {
   const chartData = pockets.map((pkt) => {
-    const limit = Math.round(((Number(pkt.percentage) || 0) / 100) * totalSalary);
+    const limit = computePocketLimit(pkt, totalSalary, passiveIncomes);
     const spent = (pkt.expenses || []).reduce(
       (sum, e) => sum + (Number(e.amount) || 0),
       0
@@ -120,7 +135,7 @@ export default function PocketBreakdown({
         <div className={styles.pocketCardsList}>
           {pockets.map((pkt) => {
             const Icon = POCKET_ICONS[pkt.name] || ShoppingBag;
-            const limit = Math.round(((Number(pkt.percentage) || 0) / 100) * totalSalary);
+            const limit = computePocketLimit(pkt, totalSalary, passiveIncomes);
             const spent = (pkt.expenses || []).reduce(
               (sum, e) => sum + (Number(e.amount) || 0),
               0

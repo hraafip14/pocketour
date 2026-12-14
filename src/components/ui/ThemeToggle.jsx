@@ -20,9 +20,6 @@ export default function ThemeToggle() {
           <Moon size={16} className={styles.moonIcon} />
         )}
       </div>
-      <span className={styles.themeLabel}>
-        {isDark ? 'Mode Terang' : 'Mode Gelap'}
-      </span>
     </button>
   );
 }

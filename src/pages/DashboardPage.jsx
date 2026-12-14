@@ -24,7 +24,12 @@ import {
 
 export default function DashboardPage() {
   const { activeProfile, isEditor, roleLabel } = useProfile();
-  const { salaries, loading: salaryLoading, calculateTotalSalary } = useSalary();
+  const {
+    salaries,
+    loading: salaryLoading,
+    calculateTotalSalary,
+    calculatePassiveIncomeTotal,
+  } = useSalary();
   const { expenseData, loading: expenseLoading } = useExpense(salaries);
   const { success, error: toastError, info } = useToast();
 
@@ -50,10 +55,16 @@ export default function DashboardPage() {
     return expenseData[currentSalary.id] || [];
   }, [currentSalary, expenseData]);
 
-  // Kalkulasi total
-  const totalSalary = useMemo(() => {
+  // Kalkulasi total (Gaji / Active Income + Passive Income)
+  const activeSalary = useMemo(() => {
     return calculateTotalSalary(currentSalary);
   }, [currentSalary, calculateTotalSalary]);
+
+  const passiveIncomeTotal = useMemo(() => {
+    return calculatePassiveIncomeTotal(currentSalary);
+  }, [currentSalary, calculatePassiveIncomeTotal]);
+
+  const totalSalary = activeSalary + passiveIncomeTotal;
 
   const totalExpenses = useMemo(() => {
     return currentPockets.reduce((sum, pkt) => {
@@ -199,7 +210,8 @@ export default function DashboardPage() {
       <section className={styles.breakdownSection}>
         <PocketBreakdown
           pockets={currentPockets}
-          totalSalary={totalSalary}
+          totalSalary={activeSalary}
+          passiveIncomes={currentSalary.passive_incomes || []}
         />
       </section>
 

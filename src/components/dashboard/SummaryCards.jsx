@@ -18,16 +18,16 @@ export default function SummaryCards({
 
   return (
     <div className={styles.grid}>
-      {/* 1. Total Gaji */}
+      {/* 1. Total Pemasukan */}
       <div className={styles.card}>
         <div className={styles.cardTop}>
-          <span className={styles.cardLabel}>Pemasukan Gaji</span>
+          <span className={styles.cardLabel}>Total Pemasukan</span>
           <div className={`${styles.iconWrap} ${styles.iconSalary}`}>
             <Wallet size={18} />
           </div>
         </div>
         <div className={styles.cardValue}>{formatRupiah(totalSalary)}</div>
-        <div className={styles.cardSub}>Termasuk gaji pokok & tunjangan</div>
+        <div className={styles.cardSub}>Termasuk gaji, tunjangan &amp; passive income</div>
       </div>
 
       {/* 2. Total Pengeluaran */}
