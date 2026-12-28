@@ -2,8 +2,8 @@ import React, { useState, useMemo } from 'react';
 import styles from './SalaryPage.module.css';
 import { useSalary } from '../hooks/useSalary';
 import { useProfile } from '../contexts/ProfileContext';
+import { usePeriod } from '../contexts/PeriodContext';
 import { useToast } from '../contexts/ToastContext';
-import MonthSelector from '../components/dashboard/MonthSelector';
 import SalaryCard from '../components/salary/SalaryCard';
 import PassiveIncomeCard from '../components/salary/PassiveIncomeCard';
 import ConfirmModal from '../components/ui/ConfirmModal';
@@ -26,9 +26,7 @@ export default function SalaryPage() {
   } = useSalary();
 
   const { success, error: toastError } = useToast();
-
-  // State bulan terpilih
-  const [selectedSalaryId, setSelectedSalaryId] = useState(null);
+  const { selectedSalaryId } = usePeriod();
 
   // State modal konfirmasi hapus insentif
   const [targetToDelete, setTargetToDelete] = useState(null); // { salaryId, incentive }
@@ -142,16 +140,7 @@ export default function SalaryPage() {
           description="Data gaji untuk profil ini belum dibuat."
         />
       ) : (
-        <>
-          <div className={styles.selectorSection}>
-            <MonthSelector
-              salaries={salaries}
-              selectedSalaryId={currentSalary.id}
-              onSelectSalary={(id) => setSelectedSalaryId(id)}
-            />
-          </div>
-
-          <div className={styles.cardsGrid}>
+        <div className={styles.cardsGrid}>
             <div className={styles.incomeSection}>
               <SalaryCard
                 key={currentSalary.id}
@@ -180,7 +169,6 @@ export default function SalaryPage() {
               />
             </div>
           </div>
-        </>
       )}
 
       {/* Modal Konfirmasi Hapus Insentif */}

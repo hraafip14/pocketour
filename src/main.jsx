@@ -6,6 +6,7 @@ import { ThemeProvider } from './contexts/ThemeContext.jsx';
 import { ToastProvider } from './contexts/ToastContext.jsx';
 import { AuthProvider } from './contexts/AuthContext.jsx';
 import { ProfileProvider } from './contexts/ProfileContext.jsx';
+import { PeriodProvider } from './contexts/PeriodContext.jsx';
 
 import './styles/global.css';
 import './styles/animations.css';
@@ -17,7 +18,9 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         <ToastProvider>
           <AuthProvider>
             <ProfileProvider>
-              <App />
+              <PeriodProvider>
+                <App />
+              </PeriodProvider>
             </ProfileProvider>
           </AuthProvider>
         </ToastProvider>

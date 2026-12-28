@@ -1,12 +1,16 @@
 import React, { useState } from 'react';
-import { Outlet, useNavigate } from 'react-router-dom';
+import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import styles from './AppLayout.module.css';
 import Sidebar from './Sidebar';
 import TopBar from './TopBar';
+import MonthSelector from '../dashboard/MonthSelector';
 import Toast from '../ui/Toast';
 import ConfirmModal from '../ui/ConfirmModal';
 import { useAuth } from '../../contexts/AuthContext';
+import { usePeriod } from '../../contexts/PeriodContext';
 import { useToast } from '../../contexts/ToastContext';
+
+const PERIOD_ROUTES = ['/dashboard', '/salary', '/expense'];
 
 export default function AppLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -14,8 +18,12 @@ export default function AppLayout() {
   const [logoutLoading, setLogoutLoading] = useState(false);
 
   const { logout } = useAuth();
+  const { periodOptions, selectedSalaryId, setSelectedSalaryId } = usePeriod();
   const { info } = useToast();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const showPeriodSelector = PERIOD_ROUTES.includes(location.pathname);
 
   const handleConfirmLogout = async () => {
     setLogoutLoading(true);
@@ -38,7 +46,22 @@ export default function AppLayout() {
       />
 
       <div className={styles.mainContainer}>
-        <TopBar onOpenSidebar={() => setSidebarOpen(true)} />
+        <TopBar
+          onOpenSidebar={() => setSidebarOpen(true)}
+          showPeriodSelector={showPeriodSelector}
+        />
+
+        {showPeriodSelector && periodOptions.length > 0 && (
+          <div className={styles.mobilePeriodBar}>
+            <MonthSelector
+              salaries={periodOptions}
+              selectedSalaryId={selectedSalaryId}
+              onSelectSalary={setSelectedSalaryId}
+              variant="mobileBar"
+            />
+          </div>
+        )}
+
         <main className={styles.contentArea}>
           <Outlet />
         </main>

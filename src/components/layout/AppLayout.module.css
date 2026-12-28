@@ -13,6 +13,14 @@
   transition: margin-left var(--transition-normal);
 }
 
+.mobilePeriodBar {
+  display: none;
+  position: sticky;
+  top: 60px;
+  z-index: 40;
+  background-color: var(--color-bg-surface);
+}
+
 .contentArea {
   flex: 1;
   padding: 28px 32px 60px;
@@ -24,6 +32,10 @@
 @media (max-width: 860px) {
   .mainContainer {
     margin-left: 0;
+  }
+
+  .mobilePeriodBar {
+    display: block;
   }
 
   .contentArea {

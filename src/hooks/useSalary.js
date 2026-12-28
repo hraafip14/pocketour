@@ -1,9 +1,11 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../lib/supabase';
 import { useProfile } from '../contexts/ProfileContext';
+import { usePeriod } from '../contexts/PeriodContext';
 
 export function useSalary() {
   const { activeProfile, isEditor } = useProfile();
+  const { syncPeriodOptions } = usePeriod();
   const [salaries, setSalaries] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -177,7 +179,9 @@ export function useSalary() {
             .order('year', { ascending: false })
             .order('month', { ascending: false });
 
-          setSalaries(reFetched || [created]);
+          const finalSalaries = reFetched || [created];
+          setSalaries(finalSalaries);
+          syncPeriodOptions(finalSalaries);
           setLoading(false);
           return;
         }
@@ -185,12 +189,13 @@ export function useSalary() {
 
       const checked = await checkAutoCreateNextMonth(dbSalaries || []);
       setSalaries(checked);
+      syncPeriodOptions(checked);
     } catch (err) {
       console.error('Fetch salaries gagal:', err);
     } finally {
       setLoading(false);
     }
-  }, [activeProfile, isEditor]);
+  }, [activeProfile, isEditor, syncPeriodOptions]);
 
   useEffect(() => {
     fetchSalaries();

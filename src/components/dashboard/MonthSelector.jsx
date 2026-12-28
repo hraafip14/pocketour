@@ -7,31 +7,78 @@ export default function MonthSelector({
   salaries = [],
   selectedSalaryId,
   onSelectSalary,
+  variant = 'default', // 'default' | 'compact' | 'mobileBar'
 }) {
   if (!salaries.length) return null;
 
   const currentIndex = salaries.findIndex((s) => s.id === selectedSalaryId);
-  const currentSalary = salaries[currentIndex] || salaries[0];
+  const safeIndex = currentIndex >= 0 ? currentIndex : 0;
+  const currentSalary = salaries[safeIndex];
 
   const handlePrev = () => {
-    if (currentIndex < salaries.length - 1) {
-      onSelectSalary(salaries[currentIndex + 1].id);
+    if (safeIndex < salaries.length - 1) {
+      onSelectSalary(salaries[safeIndex + 1].id);
     }
   };
 
   const handleNext = () => {
-    if (currentIndex > 0) {
-      onSelectSalary(salaries[currentIndex - 1].id);
+    if (safeIndex > 0) {
+      onSelectSalary(salaries[safeIndex - 1].id);
     }
   };
 
+  const isCompact = variant === 'compact';
+  const isMobileBar = variant === 'mobileBar';
+
+  if (isCompact) {
+    return (
+      <div className={styles.compactContainer}>
+        <button
+          className={styles.compactNavBtn}
+          onClick={handlePrev}
+          disabled={safeIndex >= salaries.length - 1}
+          title="Bulan Sebelumnya"
+          aria-label="Bulan Sebelumnya"
+        >
+          <ChevronLeft size={16} />
+        </button>
+
+        <div className={styles.compactSelectWrap}>
+          <Calendar size={15} className={styles.icon} />
+          <select
+            className={styles.compactDropdown}
+            value={currentSalary.id}
+            onChange={(e) => onSelectSalary(e.target.value)}
+            aria-label="Pilih bulan"
+          >
+            {salaries.map((s) => (
+              <option key={s.id} value={s.id}>
+                {formatMonthYear(s.month, s.year)}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <button
+          className={styles.compactNavBtn}
+          onClick={handleNext}
+          disabled={safeIndex <= 0}
+          title="Bulan Berikutnya"
+          aria-label="Bulan Berikutnya"
+        >
+          <ChevronRight size={16} />
+        </button>
+      </div>
+    );
+  }
+
   return (
-    <div className={styles.container}>
+    <div className={`${styles.container} ${isMobileBar ? styles.mobileBarContainer : ''}`}>
       <div className={styles.navWrap}>
         <button
           className={styles.navBtn}
           onClick={handlePrev}
-          disabled={currentIndex >= salaries.length - 1}
+          disabled={safeIndex >= salaries.length - 1}
           title="Bulan Sebelumnya"
           aria-label="Bulan Sebelumnya"
         >
@@ -39,7 +86,7 @@ export default function MonthSelector({
         </button>
 
         <div className={styles.currentMonth}>
-          <Calendar size={18} className={styles.icon} />
+          <Calendar size={isMobileBar ? 16 : 18} className={styles.icon} />
           <span className={styles.monthText}>
             {formatMonthYear(currentSalary.month, currentSalary.year)}
           </span>
@@ -48,7 +95,7 @@ export default function MonthSelector({
         <button
           className={styles.navBtn}
           onClick={handleNext}
-          disabled={currentIndex <= 0}
+          disabled={safeIndex <= 0}
           title="Bulan Berikutnya"
           aria-label="Bulan Berikutnya"
         >
@@ -56,19 +103,21 @@ export default function MonthSelector({
         </button>
       </div>
 
-      <div className={styles.selectWrap}>
-        <select
-          className={styles.dropdown}
-          value={currentSalary.id}
-          onChange={(e) => onSelectSalary(e.target.value)}
-        >
-          {salaries.map((s) => (
-            <option key={s.id} value={s.id}>
-              {formatMonthYear(s.month, s.year)}
-            </option>
-          ))}
-        </select>
-      </div>
+      {!isMobileBar && (
+        <div className={styles.selectWrap}>
+          <select
+            className={styles.dropdown}
+            value={currentSalary.id}
+            onChange={(e) => onSelectSalary(e.target.value)}
+          >
+            {salaries.map((s) => (
+              <option key={s.id} value={s.id}>
+                {formatMonthYear(s.month, s.year)}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
     </div>
   );
 }

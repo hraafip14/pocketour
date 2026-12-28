@@ -76,6 +76,79 @@
   border-color: var(--color-accent);
 }
 
+.compactContainer {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background-color: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 3px 6px;
+}
+
+.compactNavBtn {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition-fast);
+}
+
+.compactNavBtn:hover:not(:disabled) {
+  color: var(--color-accent);
+  background-color: var(--color-bg-hover);
+}
+
+.compactNavBtn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.compactSelectWrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 4px;
+}
+
+.compactDropdown {
+  background: transparent;
+  border: none;
+  color: var(--color-text-primary);
+  font-size: 0.86rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  outline: none;
+  padding: 2px 2px;
+}
+
+.compactDropdown option {
+  background-color: var(--color-bg-surface);
+  color: var(--color-text-primary);
+}
+
+.mobileBarContainer {
+  border-radius: 0;
+  border: none;
+  border-bottom: 1px solid var(--color-border);
+  padding: 8px 16px;
+  box-shadow: none;
+}
+
+.mobileBarContainer .navWrap {
+  width: 100%;
+  justify-content: space-between;
+}
+
+.mobileBarContainer .monthText {
+  font-size: 0.94rem;
+}
+
 @media (max-width: 600px) {
   .container {
     flex-direction: column;
