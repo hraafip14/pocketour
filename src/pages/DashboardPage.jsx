@@ -3,8 +3,8 @@ import styles from './DashboardPage.module.css';
 import { useSalary } from '../hooks/useSalary';
 import { useExpense } from '../hooks/useExpense';
 import { useProfile } from '../contexts/ProfileContext';
+import { usePeriod } from '../contexts/PeriodContext';
 import { useToast } from '../contexts/ToastContext';
-import MonthSelector from '../components/dashboard/MonthSelector';
 import SummaryCards from '../components/dashboard/SummaryCards';
 import PocketBreakdown from '../components/dashboard/PocketBreakdown';
 import ReportPreview from '../components/dashboard/ReportPreview';
@@ -32,9 +32,7 @@ export default function DashboardPage() {
   } = useSalary();
   const { expenseData, loading: expenseLoading } = useExpense(salaries);
   const { success, error: toastError, info } = useToast();
-
-  // State bulan terpilih
-  const [selectedSalaryId, setSelectedSalaryId] = useState(null);
+  const { selectedSalaryId } = usePeriod();
 
   // State modal preview
   const [showPreviewModal, setShowPreviewModal] = useState(false);
@@ -186,15 +184,6 @@ export default function DashboardPage() {
           </Button>
         </div>
         */}
-      </div>
-
-      {/* Month Selector */}
-      <div className={styles.selectorSection}>
-        <MonthSelector
-          salaries={salaries}
-          selectedSalaryId={currentSalary.id}
-          onSelectSalary={(id) => setSelectedSalaryId(id)}
-        />
       </div>
 
       {/* 4 Summary Metric Cards */}

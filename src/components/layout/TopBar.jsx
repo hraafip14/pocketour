@@ -2,11 +2,14 @@ import React from 'react';
 import styles from './TopBar.module.css';
 import { Menu, Users, ShieldCheck, Eye } from 'lucide-react';
 import { useProfile } from '../../contexts/ProfileContext';
+import { usePeriod } from '../../contexts/PeriodContext';
 import { Link } from 'react-router-dom';
 import ThemeToggle from '../ui/ThemeToggle';
+import MonthSelector from '../dashboard/MonthSelector';
 
-export default function TopBar({ onOpenSidebar }) {
+export default function TopBar({ onOpenSidebar, showPeriodSelector = false }) {
   const { activeProfile, isEditor, roleLabel } = useProfile();
+  const { periodOptions, selectedSalaryId, setSelectedSalaryId } = usePeriod();
 
   return (
     <header className={styles.topbar}>
@@ -19,6 +22,17 @@ export default function TopBar({ onOpenSidebar }) {
           <Menu size={22} />
         </button>
         <span className={styles.brandTitleMobile}>Pocketour</span>
+
+        {showPeriodSelector && periodOptions.length > 0 && (
+          <div className={styles.periodSelectorDesktop}>
+            <MonthSelector
+              salaries={periodOptions}
+              selectedSalaryId={selectedSalaryId}
+              onSelectSalary={setSelectedSalaryId}
+              variant="compact"
+            />
+          </div>
+        )}
       </div>
 
       <div className={styles.right}>

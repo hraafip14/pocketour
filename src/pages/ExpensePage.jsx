@@ -3,8 +3,8 @@ import styles from './ExpensePage.module.css';
 import { useSalary } from '../hooks/useSalary';
 import { useExpense } from '../hooks/useExpense';
 import { useProfile } from '../contexts/ProfileContext';
+import { usePeriod } from '../contexts/PeriodContext';
 import { useToast } from '../contexts/ToastContext';
-import MonthSelector from '../components/dashboard/MonthSelector';
 import ExpenseCard from '../components/expense/ExpenseCard';
 import ConfirmModal from '../components/ui/ConfirmModal';
 import EmptyState from '../components/ui/EmptyState';
@@ -27,9 +27,7 @@ export default function ExpensePage() {
   } = useExpense(salaries);
 
   const { success, error: toastError } = useToast();
-
-  // State bulan terpilih
-  const [selectedSalaryId, setSelectedSalaryId] = useState(null);
+  const { selectedSalaryId } = usePeriod();
 
   // State modal konfirmasi hapus pengeluaran
   const [targetToDelete, setTargetToDelete] = useState(null); // { salaryId, pocketId, expense }
@@ -113,16 +111,7 @@ export default function ExpensePage() {
           description="Silakan isi data gaji terlebih dahulu di menu Gaji."
         />
       ) : (
-        <>
-          <div className={styles.selectorSection}>
-            <MonthSelector
-              salaries={salaries}
-              selectedSalaryId={currentSalary.id}
-              onSelectSalary={(id) => setSelectedSalaryId(id)}
-            />
-          </div>
-
-          <div className={styles.cardsGrid}>
+        <div className={styles.cardsGrid}>
             <ExpenseCard
               key={currentSalary.id}
               salary={currentSalary}
@@ -140,7 +129,6 @@ export default function ExpensePage() {
               }
             />
           </div>
-        </>
       )}
 
       {/* Modal Konfirmasi Hapus Pengeluaran */}
