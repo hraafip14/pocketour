@@ -10,12 +10,14 @@ import { SlidersHorizontal, Check, AlertCircle, CalendarRange } from 'lucide-rea
 export default function ExpenseCard({
   salary,
   totalSalary,
+  totalIncome,
   pockets = [],
   isEditor,
   onUpdatePercentages,
   onAddExpense,
   onDeleteExpenseRequest,
 }) {
+  const displayTotalIncome = totalIncome ?? totalSalary;
   const [openPocketKey, setOpenPocketKey] = useState(null);
   const [isEditingPockets, setIsEditingPockets] = useState(false);
   const [pocketDraft, setPocketDraft] = useState(() =>
@@ -36,7 +38,7 @@ export default function ExpenseCard({
     return sum + pktSum;
   }, 0);
 
-  const remainingIncome = totalSalary - totalAllExpenses;
+  const remainingIncome = displayTotalIncome - totalAllExpenses;
   const isDeficit = remainingIncome < 0;
 
   // Header format: "November 2026 - Desember 2026"
@@ -82,7 +84,7 @@ export default function ExpenseCard({
 
           <div className={styles.headerRight}>
             <div className={styles.salaryRef}>
-              Gaji: <strong>{formatRupiah(totalSalary)}</strong>
+              Pemasukan: <strong>{formatRupiah(displayTotalIncome)}</strong>
             </div>
             {isEditor && !isEditingPockets && (
               <Button
