@@ -29,21 +29,85 @@ export default function PassiveIncomeCard({
   const monthYearLabel = formatMonthYear(salary.month, salary.year);
   const passiveList = salary.passive_incomes || [];
 
-  const totalAllocatedPct = POCKET_OPTIONS.reduce((sum, name) => {
-    const item = allocations[name];
-    return sum + (item.checked ? Number(item.percentage) || 0 : 0);
+  const checkedPockets = POCKET_OPTIONS.filter((name) => allocations[name].checked);
+
+  const totalAllocatedPct = checkedPockets.reduce((sum, name) => {
+    return sum + (Number(allocations[name].percentage) || 0);
   }, 0);
 
-  const isAllocationValid = totalAllocatedPct <= 100;
+  const hasAtLeastOnePocket = checkedPockets.length >= 1;
+  const allCheckedPositive = checkedPockets.every(
+    (name) => Number(allocations[name].percentage) > 0
+  );
+  const isPctTotalValid =
+    checkedPockets.length > 1
+      ? Math.round(totalAllocatedPct) === 100
+      : totalAllocatedPct > 0 && totalAllocatedPct <= 100;
+
+  const isAllocationValid =
+    hasAtLeastOnePocket && allCheckedPositive && isPctTotalValid;
+
+  let allocationErrorMsg = '';
+  if (!hasAtLeastOnePocket) {
+    allocationErrorMsg = 'Wajib memilih minimal 1 kantong untuk mengalokasikan passive income.';
+  } else if (totalAllocatedPct > 100) {
+    allocationErrorMsg = 'Total persentase alokasi tidak boleh melebihi 100%.';
+  } else if (!allCheckedPositive) {
+    allocationErrorMsg = 'Persentase pada setiap kantong yang dipilih harus lebih dari 0%.';
+  } else if (checkedPockets.length > 1 && Math.round(totalAllocatedPct) !== 100) {
+    allocationErrorMsg =
+      'Total persentase alokasi wajib tepat 100% jika memilih lebih dari satu kantong.';
+  }
+
+  const THREE_POCKET_DEFAULTS = {
+    Kebutuhan: 50,
+    Jajan: 30,
+    Investasi: 20,
+  };
 
   const handleTogglePocket = (name) => {
-    setAllocations((prev) => ({
-      ...prev,
-      [name]: {
-        checked: !prev[name].checked,
-        percentage: !prev[name].checked && prev[name].percentage === 0 ? 20 : prev[name].percentage,
-      },
-    }));
+    setAllocations((prev) => {
+      const nextCheckedState = {
+        ...prev,
+        [name]: {
+          ...prev[name],
+          checked: !prev[name].checked,
+        },
+      };
+
+      const activeNames = POCKET_OPTIONS.filter((opt) => nextCheckedState[opt].checked);
+      const updated = { ...nextCheckedState };
+
+      if (activeNames.length === 0) {
+        POCKET_OPTIONS.forEach((opt) => {
+          updated[opt] = { checked: false, percentage: 0 };
+        });
+      } else if (activeNames.length === 1) {
+        POCKET_OPTIONS.forEach((opt) => {
+          updated[opt] = {
+            checked: opt === activeNames[0],
+            percentage: opt === activeNames[0] ? 100 : 0,
+          };
+        });
+      } else if (activeNames.length === 2) {
+        POCKET_OPTIONS.forEach((opt) => {
+          const isChecked = activeNames.includes(opt);
+          updated[opt] = {
+            checked: isChecked,
+            percentage: isChecked ? 50 : 0,
+          };
+        });
+      } else if (activeNames.length === 3) {
+        POCKET_OPTIONS.forEach((opt) => {
+          updated[opt] = {
+            checked: true,
+            percentage: THREE_POCKET_DEFAULTS[opt],
+          };
+        });
+      }
+
+      return updated;
+    });
   };
 
   const handlePctChange = (name, val) => {
@@ -152,7 +216,7 @@ export default function PassiveIncomeCard({
           <div className={styles.allocationBox}>
             <div className={styles.allocationHeader}>
               <span className={styles.allocationTitle}>
-                Alokasikan ke Kantong (Opsional)
+                Alokasikan ke Kantong (Wajib)
               </span>
               <span
                 className={`${styles.allocationSum} ${
@@ -196,10 +260,8 @@ export default function PassiveIncomeCard({
               })}
             </div>
 
-            {!isAllocationValid && (
-              <p className={styles.errorText}>
-                Total persentase alokasi tidak boleh melebihi 100%.
-              </p>
+            {!isAllocationValid && allocationErrorMsg && (
+              <p className={styles.errorText}>{allocationErrorMsg}</p>
             )}
           </div>
 
