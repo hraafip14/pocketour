@@ -16,11 +16,16 @@ export default function ExpenseCard({
   onAddExpense,
   onDeleteExpenseRequest,
 }) {
+  const [openPocketKey, setOpenPocketKey] = useState(null);
   const [isEditingPockets, setIsEditingPockets] = useState(false);
   const [pocketDraft, setPocketDraft] = useState(() =>
     pockets.map((p) => ({ ...p }))
   );
   const [savingPockets, setSavingPockets] = useState(false);
+
+  const handleTogglePocket = (pocketKey) => {
+    setOpenPocketKey((prev) => (prev === pocketKey ? null : pocketKey));
+  };
 
   // Hitung total pengeluaran semua kantong
   const totalAllExpenses = pockets.reduce((sum, pkt) => {
@@ -165,21 +170,26 @@ export default function ExpenseCard({
 
       {/* Daftar 3 Kantong (Kebutuhan, Jajan, Investasi) */}
       <div className={styles.pocketsGrid}>
-        {pockets.map((pkt) => (
-          <PocketSection
-            key={pkt.id || pkt.name}
-            pocket={pkt}
-            totalSalary={totalSalary}
-            passiveIncomes={salary.passive_incomes || []}
-            isEditor={isEditor}
-            onAddExpense={(pocketId, label, amount, date) =>
-              onAddExpense(salary.id, pocketId, label, amount, date)
-            }
-            onDeleteExpenseRequest={(pocketId, exp) =>
-              onDeleteExpenseRequest(salary.id, pocketId, exp)
-            }
-          />
-        ))}
+        {pockets.map((pkt) => {
+          const pocketKey = pkt.id || pkt.name;
+          return (
+            <PocketSection
+              key={pocketKey}
+              pocket={pkt}
+              totalSalary={totalSalary}
+              passiveIncomes={salary.passive_incomes || []}
+              isEditor={isEditor}
+              isOpen={openPocketKey === pocketKey}
+              onToggle={() => handleTogglePocket(pocketKey)}
+              onAddExpense={(pocketId, label, amount, date) =>
+                onAddExpense(salary.id, pocketId, label, amount, date)
+              }
+              onDeleteExpenseRequest={(pocketId, exp) =>
+                onDeleteExpenseRequest(salary.id, pocketId, exp)
+              }
+            />
+          );
+        })}
       </div>
     </Card>
   );
