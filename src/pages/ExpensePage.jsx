@@ -12,7 +12,12 @@ import { Receipt, Info } from 'lucide-react';
 
 export default function ExpensePage() {
   const { isEditor, roleLabel } = useProfile();
-  const { salaries, loading: salaryLoading, calculateTotalSalary } = useSalary();
+  const {
+    salaries,
+    loading: salaryLoading,
+    calculateTotalSalary,
+    calculatePassiveIncomeTotal,
+  } = useSalary();
   const {
     expenseData,
     loading: expenseLoading,
@@ -122,6 +127,10 @@ export default function ExpensePage() {
               key={currentSalary.id}
               salary={currentSalary}
               totalSalary={calculateTotalSalary(currentSalary)}
+              totalIncome={
+                calculateTotalSalary(currentSalary) +
+                calculatePassiveIncomeTotal(currentSalary)
+              }
               pockets={expenseData[currentSalary.id] || []}
               isEditor={isEditor}
               onUpdatePercentages={handleUpdatePercentages}
