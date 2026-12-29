@@ -11,14 +11,21 @@ import ConfirmModal from '../components/ui/ConfirmModal';
 export default function ProfileSelectPage() {
   const { currentUser, logout } = useAuth();
   const { profiles, selectProfile } = useProfile();
-  const { info } = useToast();
+  const { info, success } = useToast();
   const navigate = useNavigate();
 
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [logoutLoading, setLogoutLoading] = useState(false);
 
   const handleSelect = (profile) => {
+    const isSelf = currentUser?.email?.toLowerCase() === profile.email.toLowerCase();
+    const roleLabel = isSelf ? 'Editor' : 'Pelihat';
+
     selectProfile(profile);
+    success(
+      `Berhasil beralih ke profil ${profile.fullName} (${roleLabel}).`,
+      'Profil Dipilih'
+    );
     navigate('/dashboard');
   };
 

@@ -1,15 +1,60 @@
 import React from 'react';
 import styles from './TopBar.module.css';
 import { Menu, Users, ShieldCheck, Eye } from 'lucide-react';
+import { useAuth } from '../../contexts/AuthContext';
 import { useProfile } from '../../contexts/ProfileContext';
 import { usePeriod } from '../../contexts/PeriodContext';
-import { Link } from 'react-router-dom';
+import { useToast } from '../../contexts/ToastContext';
 import ThemeToggle from '../ui/ThemeToggle';
 import MonthSelector from '../dashboard/MonthSelector';
 
 export default function TopBar({ onOpenSidebar, showPeriodSelector = false }) {
-  const { activeProfile, isEditor, roleLabel } = useProfile();
+  const { currentUser } = useAuth();
+  const { profiles, activeProfile, selectProfile, isEditor, roleLabel } = useProfile();
   const { periodOptions, selectedSalaryId, setSelectedSalaryId } = usePeriod();
+  const { success } = useToast();
+
+  const handleQuickSwitchProfile = () => {
+    if (!profiles || profiles.length < 2) return;
+
+    const currentIndex = profiles.findIndex(
+      (p) =>
+        activeProfile &&
+        (p.id === activeProfile.id ||
+          p.email.toLowerCase() === activeProfile.email.toLowerCase())
+    );
+    const nextIndex = currentIndex >= 0 ? (currentIndex + 1) % profiles.length : 0;
+    const nextProfile = profiles[nextIndex];
+    if (!nextProfile) return;
+
+    const nextIsEditor = Boolean(
+      currentUser &&
+        currentUser.email.toLowerCase() === nextProfile.email.toLowerCase()
+    );
+    const nextRoleLabel = nextIsEditor ? 'Editor' : 'Pelihat';
+
+    selectProfile(nextProfile);
+    success(
+      `Berhasil beralih ke profil ${nextProfile.fullName} (${nextRoleLabel}).`,
+      'Profil Diganti'
+    );
+  };
+
+  const nextProfile =
+    profiles && profiles.length >= 2
+      ? profiles[
+          ((profiles.findIndex(
+            (p) =>
+              activeProfile &&
+              (p.id === activeProfile.id ||
+                p.email.toLowerCase() === activeProfile.email.toLowerCase())
+          ) +
+            1) %
+            profiles.length +
+            profiles.length) %
+            profiles.length
+        ]
+      : null;
 
   return (
     <header className={styles.topbar}>
@@ -48,10 +93,16 @@ export default function TopBar({ onOpenSidebar, showPeriodSelector = false }) {
           </div>
         )}
 
-        <Link to="/profiles" className={styles.switchProfileBtn} title="Ganti Profil">
+        <button
+          type="button"
+          onClick={handleQuickSwitchProfile}
+          className={styles.switchProfileBtn}
+          disabled={!nextProfile}
+          title={nextProfile ? `Ganti ke ${nextProfile.fullName}` : 'Ganti Profil'}
+        >
           <Users size={16} />
           <span className={styles.switchText}>Ganti Profil</span>
-        </Link>
+        </button>
 
         <ThemeToggle />
       </div>
